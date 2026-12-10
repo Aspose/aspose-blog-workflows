@@ -12,6 +12,11 @@ on:
         type: boolean
         default: false
 
+concurrency:
+  # one deploy at a time (a manual run waits for a scheduled one, never cancels it mid-upload)
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   check-changes:
     runs-on: ubuntu-latest
