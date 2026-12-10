@@ -195,6 +195,7 @@ jobs:
       # every run (a new post shifts every page), so it's exactly the file
       # most likely to hit that coincidence -- and it's a small, bounded set
       # of files, so re-uploading it unconditionally here is cheap.
+      # sitemap.xml (root index and one per language) changes with every new post too, so it is refreshed here.
       - name: Force-Refresh Homepage & Pagination
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.CEPH_S3_LIVE_ACCESS_KEY }}
@@ -215,6 +216,7 @@ jobs:
               --include "index.html" \
               --include "index.xml" \
               --include "index.json" \
+              --include "sitemap.xml" \
               --include "p/*"
           }
           sync_home ""
