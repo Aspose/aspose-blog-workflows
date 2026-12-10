@@ -2,7 +2,7 @@ name: Ceph Production - Pipeline
 
 on:
   schedule:
-    - cron: "0 6 * * 1-5" # Runs between 11 AM-12 PM GMT+5 Mon-Fri (3 hours after AWS Production)
+    - cron: "0 3 * * 1-5" # 08:00 GMT+5 Mon-Fri (was 06:00 UTC, 3 h after the AWS pipeline, which is off since 10 Dec 2026)
 
   workflow_dispatch: # So the whole chain can be triggered manually
     inputs:
