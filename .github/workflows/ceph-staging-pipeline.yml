@@ -6,6 +6,11 @@ on:
   #   - cron: "0 1 * * 1-5" # 06:00 GMT+5 Mon-Fri
 
   workflow_dispatch: # So the whole chain can be triggered manually
+    inputs:
+      full_upload:
+        description: "Upload every file, not only changed sizes (one-off: rewrites old objects, takes hours)"
+        type: boolean
+        default: false
 
 jobs:
   check-changes:
@@ -102,12 +107,16 @@ jobs:
     if: ${{ !cancelled() && needs.job1.result == 'success' }}
     uses: ./.github/workflows/staging-ceph-deploy-home-pages.yml
     secrets: inherit
+    with:
+      full_upload: ${{ inputs.full_upload == true }}
 
   job3:
     needs: job2
     if: ${{ !cancelled() && needs.job2.result == 'success' }}
     uses: ./.github/workflows/staging-ceph-deploy-tags.yml
     secrets: inherit
+    with:
+      full_upload: ${{ inputs.full_upload == true }}
 
   failure-report:
     needs: [job1, job2, job3]

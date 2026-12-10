@@ -2,7 +2,17 @@ name: Ceph Production-3. Deploy Tags
 
 on:
   workflow_dispatch: # Manual trigger only
+    inputs:
+      full_upload:
+        description: "Upload every file, not only changed sizes (one-off: rewrites old objects, takes hours)"
+        type: boolean
+        default: false
   workflow_call:
+    inputs:
+      full_upload:
+        description: "Upload every file, not only changed sizes (one-off: rewrites old objects, takes hours)"
+        type: boolean
+        default: false
 
 jobs:
   build-tags:
@@ -88,13 +98,15 @@ jobs:
           AWS_REQUEST_CHECKSUM_CALCULATION: when_required
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
         run: |
+          SIZE_ONLY=--size-only
+          if [ "${{ inputs.full_upload }}" = "true" ]; then SIZE_ONLY=; echo "Full upload: every file"; fi
           echo "Starting massive Tag and Category sync..."
           # Strategy: Exclude everything first, then include only the taxonomy folders
           aws s3 sync public/ s3://blog-aspose-com/ \
             --endpoint-url https://s3.dynabic.com \
             --acl public-read \
             --follow-symlinks \
-            --size-only \
+            $SIZE_ONLY \
             --exclude "*" \
             --include "tag/*" \
             --include "*/tag/*" \

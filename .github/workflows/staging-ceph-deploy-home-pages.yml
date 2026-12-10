@@ -2,7 +2,17 @@ name: Ceph Staging-2. Deploy Home Page Assets
 
 on:
   workflow_dispatch: # Run this manually or on a schedule
+    inputs:
+      full_upload:
+        description: "Upload every file, not only changed sizes (one-off: rewrites old objects, takes hours)"
+        type: boolean
+        default: false
   workflow_call:
+    inputs:
+      full_upload:
+        description: "Upload every file, not only changed sizes (one-off: rewrites old objects, takes hours)"
+        type: boolean
+        default: false
 
 jobs:
   build-global:
@@ -140,6 +150,8 @@ jobs:
           AWS_REQUEST_CHECKSUM_CALCULATION: when_required
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
         run: |
+          SIZE_ONLY=--size-only
+          if [ "${{ inputs.full_upload }}" = "true" ]; then SIZE_ONLY=; echo "Full upload: every file"; fi
           # SYNC EVERYTHING EXCEPT THE PRODUCT FOLDERS
           # This catches Homepages, Sitemaps, Search Index, RSS, and CSS/JS automatically.
           
@@ -148,7 +160,7 @@ jobs:
             --endpoint-url https://s3-qa.dynabic.com \
             --acl public-read \
             --follow-symlinks \
-            --size-only \
+            $SIZE_ONLY \
             --exclude "*.txt" \
             --exclude "tag/*" \
             --exclude "*/tag/*" \

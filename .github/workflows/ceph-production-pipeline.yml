@@ -5,6 +5,11 @@ on:
     - cron: "0 6 * * 1-5" # Runs between 11 AM-12 PM GMT+5 Mon-Fri (3 hours after AWS Production)
 
   workflow_dispatch: # So the whole chain can be triggered manually
+    inputs:
+      full_upload:
+        description: "Upload every file, not only changed sizes (one-off: rewrites old objects, takes hours)"
+        type: boolean
+        default: false
 
 jobs:
   check-changes:
@@ -101,12 +106,16 @@ jobs:
     if: ${{ !cancelled() && needs.job1.result == 'success' }}
     uses: ./.github/workflows/production-ceph-deploy-home-pages.yml
     secrets: inherit
+    with:
+      full_upload: ${{ inputs.full_upload == true }}
 
   job3:
     needs: job2
     if: ${{ !cancelled() && needs.job2.result == 'success' }}
     uses: ./.github/workflows/production-ceph-deploy-tags.yml
     secrets: inherit
+    with:
+      full_upload: ${{ inputs.full_upload == true }}
 
   failure-report:
     needs: [job1, job2, job3]
