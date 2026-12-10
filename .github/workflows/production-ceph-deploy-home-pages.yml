@@ -135,6 +135,10 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.CEPH_S3_LIVE_SECRET_KEY }}
           AWS_DEFAULT_REGION: us-east-1
           AWS_ENDPOINT_URL: https://s3-admin.dynabic.com
+          # AWS CLI >= 2.23 uploads with aws-chunked checksums; Ceph then serves Content-Encoding: aws-chunked,
+          # which strict clients (curl --compressed and others) cannot decode, and Bunny stops compressing.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
         run: |
           # SYNC EVERYTHING EXCEPT THE PRODUCT FOLDERS
           # This catches Homepages, Sitemaps, Search Index, RSS, and CSS/JS automatically.
@@ -197,6 +201,10 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.CEPH_S3_LIVE_SECRET_KEY }}
           AWS_DEFAULT_REGION: us-east-1
           AWS_ENDPOINT_URL: https://s3-admin.dynabic.com
+          # AWS CLI >= 2.23 uploads with aws-chunked checksums; Ceph then serves Content-Encoding: aws-chunked,
+          # which strict clients (curl --compressed and others) cannot decode, and Bunny stops compressing.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
         run: |
           sync_home() {
             aws s3 sync "public/${1}" "s3://blog-aspose-com/${1}" \

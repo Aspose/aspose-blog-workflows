@@ -83,6 +83,10 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.CEPH_S3_QA_SECRET_KEY }}
           AWS_DEFAULT_REGION: us-east-1
           AWS_ENDPOINT_URL: https://s3-admin-qa.dynabic.com
+          # AWS CLI >= 2.23 uploads with aws-chunked checksums; Ceph then serves Content-Encoding: aws-chunked,
+          # which strict clients (curl --compressed and others) cannot decode, and Bunny stops compressing.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
         run: |
           echo "Starting massive Tag and Category sync..."
           # Strategy: Exclude everything first, then include only the taxonomy folders
