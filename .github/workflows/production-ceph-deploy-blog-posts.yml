@@ -114,8 +114,7 @@ jobs:
           aws s3 sync public/${PRODUCT}/ s3://blog-aspose-com/${PRODUCT}/ \
           --endpoint-url https://s3.dynabic.com \
           --acl public-read \
-          --follow-symlinks \
-          --size-only
+          --follow-symlinks
 
           # 5. Sync all translation folders for this product
           for lang in ar cs de es fa fr he id it ja ko pl pt ru sv th tr uk vi zh zh-hant; do
@@ -123,8 +122,7 @@ jobs:
               aws s3 sync public/${lang}/${PRODUCT}/ s3://blog-aspose-com/${lang}/${PRODUCT}/ \
               --endpoint-url https://s3.dynabic.com \
               --acl public-read \
-              --follow-symlinks \
-              --size-only
+              --follow-symlinks
             fi
           done      
 
