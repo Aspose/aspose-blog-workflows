@@ -149,6 +149,7 @@ jobs:
             --acl public-read \
             --follow-symlinks \
             --size-only \
+            --exclude "*.txt" \
             --exclude "tag/*" \
             --exclude "*/tag/*" \
             --exclude "search/*" \
@@ -196,7 +197,7 @@ jobs:
       # most likely to hit that coincidence -- and it's a small, bounded set
       # of files, so re-uploading it unconditionally here is cheap.
       # sitemap.xml (root index and one per language) changes with every new post too, so it is refreshed here.
-      - name: Force-Refresh Homepage & Pagination
+      - name: Force-Refresh Homepage, Pagination, Sitemaps & Text Files
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.CEPH_S3_LIVE_ACCESS_KEY }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.CEPH_S3_LIVE_SECRET_KEY }}
@@ -225,6 +226,14 @@ jobs:
               sync_home "${lang}/"
             fi
           done
+
+          # Text files (robots.txt, llms.txt at the root and per language) as UTF-8, always uploaded:
+          # the bulk sync above leaves them out (aws s3 sync has no content-type matchers like hugo deploy).
+          aws s3 sync public/ s3://blog-aspose-com/ \
+            --endpoint-url https://s3.dynabic.com \
+            --acl public-read \
+            --exclude "*" --include "*.txt" --exclude "*/*" --include "*/llms.txt" \
+            --content-type "text/plain; charset=utf-8"
 
       # - name: Invalidate CloudFront
       #   uses: chetan/invalidate-cloudfront-action@v2
